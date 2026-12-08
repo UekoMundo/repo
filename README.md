@@ -219,16 +219,18 @@ python3 scripts/stage-site.py
 python3 scripts/stage-site.py --output /tmp/package-site --write
 ```
 
-Only `releases.json`, public F-Droid indexes/APKs/icons, Linux index pages/public
-GPG keys, APT metadata/pools, Arch packages/databases/signatures, and Ciel's
-`ciel.repo`/public key/index page are selected.
+Only `releases.json`, Linux index pages/public GPG keys, APT metadata/pools,
+Arch packages/databases/signatures, and Ciel's `ciel.repo`/public key/index page
+are selected.
 Source, build/staging outputs, tests, Git metadata, local/untracked/modified files,
-F-Droid build recipes, credentials and arbitrary root files are not copied.
+credentials and arbitrary root files are not copied.
 Arch database aliases are materialized from their exact committed sibling
 compressed database/signature; filesystem symlinks are never followed. Other
 public-path symlinks fail closed. Existing signed bytes are not regenerated.
 The AWS CLI syncs only that staged directory without `--delete` or public ACLs,
-so historical objects outside the current payload are retained. Production
+so historical objects outside the current payload are retained. That includes the
+former F-Droid repository under `fdroid/`, which is no longer in Git, built or
+verified; removing its objects from S3 is a separate, manual decision. Production
 credentials are acquired only after staging succeeds. Workflow actions are
 pinned to full commit SHAs and checkout does not persist its GitHub token.
 

@@ -43,14 +43,15 @@ class StageSiteTests(unittest.TestCase):
             "linux/debian/dists/stable/main/binary-amd64/Packages.gz",
             "linux/ubuntu/pool/main/vmn_1.0.0_amd64.deb",
             "linux/arch/x86_64/vmn-1.0.0-1-x86_64.pkg.tar.zst.sig",
-            "fdroid/index.html", "fdroid/repo/entry.jar", "fdroid/repo/App.apk",
-            "fdroid/repo/icons/logo.png",
+            "linux/arch/index.html", "linux/ubuntu/gpg",
         ]
         for name in allowed:
             self.file(name)
         for name in ["README.md", ".env", ".github/workflows/deploy.yml", "tests/a.py",
                      "scripts/build.sh", "linux/debian/build/a.deb", "linux/arch/packages/staged/a.pkg.tar.zst",
-                     "fdroid/metadata/app.yml", "fdroid/repo/.env", "fdroid/repo/secret.json"]:
+                     "linux/debian/pool/main/.env", "linux/debian/pool/main/secret.json",
+                     # F-Droid is no longer published
+                     "fdroid/index.html", "fdroid/repo/App.apk", "fdroid/repo/index-v1.json"]:
             self.file(name, b"excluded fixture")
         self.commit()
         plan = SITE.plan(self.root)
@@ -71,18 +72,19 @@ class StageSiteTests(unittest.TestCase):
         self.assertEqual(sorted(allowed), [f["path"] for f in SITE.plan(self.root)["files"]])
 
     def test_committed_bytes_not_modified_or_untracked_worktree(self):
-        artifact = self.file("fdroid/repo/App.apk", b"original signed bytes")
+        artifact = self.file("linux/debian/pool/main/app_1_amd64.deb", b"original signed bytes")
         self.commit()
         artifact.write_bytes(b"uncommitted replacement")
-        self.file("fdroid/repo/Untracked.apk", b"untracked fixture")
+        self.file("linux/debian/pool/main/untracked_1_amd64.deb", b"untracked fixture")
         self.file(".env", b"local excluded fixture")
         SITE.stage(self.root, self.output, SITE.plan(self.root))
-        self.assertEqual(b"original signed bytes", (self.output / "fdroid/repo/App.apk").read_bytes())
-        self.assertEqual(["fdroid/repo/App.apk"], [str(p.relative_to(self.output)) for p in self.output.rglob("*") if p.is_file()])
+        self.assertEqual(b"original signed bytes", (self.output / "linux/debian/pool/main/app_1_amd64.deb").read_bytes())
+        self.assertEqual(["linux/debian/pool/main/app_1_amd64.deb"],
+                         [str(p.relative_to(self.output)) for p in self.output.rglob("*") if p.is_file()])
 
     def test_signed_metadata_is_preserved_exactly(self):
         names = ["linux/debian/dists/stable/InRelease", "linux/ubuntu/dists/stable/Release.gpg",
-                 "fdroid/repo/index-v1.jar", "linux/arch/aarch64/app-1-1-aarch64.pkg.tar.zst.sig"]
+                 "linux/arch/x86_64/vineelsai-arch-repo.db.tar.gz", "linux/arch/aarch64/app-1-1-aarch64.pkg.tar.zst.sig"]
         contents = b"\x00\xff\nopaque signature fixture\r\n"
         for name in names:
             self.file(name, contents)
@@ -132,7 +134,7 @@ class StageSiteTests(unittest.TestCase):
             SITE.plan(self.root)
 
     def test_other_public_symlinks_rejected(self):
-        for name in ["releases.json", "fdroid/repo/App.apk", "linux/debian/pool/main/a.deb"]:
+        for name in ["releases.json", "linux/arch/index.html", "linux/debian/pool/main/a.deb"]:
             with self.subTest(name=name):
                 path = self.root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -143,9 +145,9 @@ class StageSiteTests(unittest.TestCase):
                 path.unlink()
 
     def test_path_allowlist_rejects_traversal_hidden_and_control_files(self):
-        for name in ["/releases.json", "../releases.json", "fdroid/repo/../repo/App.apk",
-                     "fdroid//repo/App.apk", "linux/debian/dists/.env/Release", "linux/arch/x86_64/.key.db",
-                     "linux/debian/pool/main/private.key", "fdroid/repo/index.py", "fdroid/metadata/app.yml"]:
+        for name in ["/releases.json", "../releases.json", "linux/debian/pool/../pool/main/a.deb",
+                     "linux//debian/pool/main/a.deb", "linux/debian/dists/.env/Release", "linux/arch/x86_64/.key.db",
+                     "linux/debian/pool/main/private.key", "linux/arch/x86_64/index.py", "linux/arch/templates/vmn.PKGBUILD"]:
             with self.subTest(name=name):
                 self.assertFalse(SITE.public_path(name))
 
