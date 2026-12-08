@@ -152,6 +152,42 @@ signing environment after inspecting the staged packages (and `CPU_ARCH` to
 select `x86_64` or `aarch64`). Never upload unsigned
 or stale metadata. No production/S3 operation is needed to validate this work.
 
+## Ciel OS (RPM)
+
+`linux/ciel/` is the dnf5 repository for Ciel OS, built and signed on distro-build.
+Git holds only what a system needs to trust it: `ciel.repo` (install as
+`/etc/yum.repos.d/ciel.repo`), the ASCII-armored public key `RPM-GPG-KEY-ciel`
+(fingerprint `16F5EE596CDF4524AB4C29B62F83E8AC85054F93`) and `index.html`. The
+deploy workflow publishes those three like any other committed public file.
+
+```sh
+sudo curl -fsSL -o /etc/yum.repos.d/ciel.repo https://repo.vineelsai.com/linux/ciel/ciel.repo
+sudo rpm --import https://repo.vineelsai.com/linux/ciel/RPM-GPG-KEY-ciel
+sudo dnf5 makecache
+```
+
+`ciel.repo` sets `gpgcheck=1` (every RPM signed) and `repo_gpgcheck=1` (`repomd.xml`
+signed, `repomd.xml.asc`), both with that key. Its private half exists only on
+distro-build; it is never committed, given to CI, uploaded or copied elsewhere.
+
+The RPMs and repodata are **not** in Git: one package (gcc) is over GitHub's 100 MB
+file limit and a full set is about 1 GB. An operator publishes a repository that
+distro-build has already signed with `linux/ciel/scripts/publish.py`:
+
+```sh
+# Copy /srv/build/repo/<part> from distro-build (read-only) and verify it like dnf5 does:
+# repomd.xml signed by the key above, metadata and every RPM matching it, no extra files.
+python3 linux/ciel/scripts/publish.py /srv/build/repo/agent3
+# Then upload with the operator's own AWS credentials (no stored key, no --delete):
+# RPMs and hashed metadata first, repomd.xml.asc and repomd.xml last, then a
+# CloudFront invalidation of repodata/ and a live check of repomd.xml.
+AWS_PROFILE=prod CLOUDFRONT_DISTRIBUTION_ID=E2Z7ZXX3ESFVL3 \
+  python3 linux/ciel/scripts/publish.py /srv/build/repo/agent3 --write
+```
+
+The deploy workflow never touches `linux/ciel/<arch>/` (nothing there is committed,
+and it syncs without `--delete`), so the two publication paths do not overlap.
+
 ## Public CI and production deployment
 
 Pull requests run credential-free packaging/staging tests on GitHub-hosted runners.
@@ -183,8 +219,9 @@ python3 scripts/stage-site.py
 python3 scripts/stage-site.py --output /tmp/package-site --write
 ```
 
-Only `releases.json`, Linux index pages/public GPG keys, APT metadata/pools, and
-Arch packages/databases/signatures are selected.
+Only `releases.json`, Linux index pages/public GPG keys, APT metadata/pools,
+Arch packages/databases/signatures, and Ciel's `ciel.repo`/public key/index page
+are selected.
 Source, build/staging outputs, tests, Git metadata, local/untracked/modified files,
 credentials and arbitrary root files are not copied.
 Arch database aliases are materialized from their exact committed sibling

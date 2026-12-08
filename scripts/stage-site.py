@@ -10,6 +10,9 @@ import subprocess
 ROOT_FILES = frozenset({
     "releases.json", "linux/debian/index.html", "linux/debian/gpg", "linux/ubuntu/index.html",
     "linux/ubuntu/gpg", "linux/arch/index.html",
+    # Ciel OS: client config and public key only; its signed RPMs and repodata are
+    # synced to linux/ciel/<arch>/ from distro-build (linux/ciel/scripts/publish.py)
+    "linux/ciel/index.html", "linux/ciel/ciel.repo", "linux/ciel/RPM-GPG-KEY-ciel",
 })
 COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+~:-]*\Z")
 APT_INDEX = re.compile(r"(?:InRelease|Release(?:\.gpg)?|Packages|Sources|Contents-[A-Za-z0-9_-]+)(?:\.(?:gz|xz|bz2))?\Z")
