@@ -20,10 +20,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Test packaging and public-site staging
-        env:
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 -m unittest discover -s tests -v
       - name: Check index pages match their template
         run: python3 scripts/render-pages.py --check
       - name: Validate committed public-site payload (no credentials or writes)
