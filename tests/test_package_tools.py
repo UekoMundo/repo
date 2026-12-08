@@ -390,7 +390,7 @@ class CliAndPackagingTests(unittest.TestCase):
         with mock.patch.object(tools.subprocess, "run"):
             tools.build_deb(selected, "amd64", binary, work, self.path / "fixture.deb")
         self.assertIn("Depends: libdbus-1-3\n", (work / "package/DEBIAN/control").read_text())
-        self.assertIn("depends=('dbus')", (ROOT / "linux/arch/templates/vault-sync.PKGBUILD").read_text())
+        self.assertIn("depends=('dbus')", (ROOT / "templates/arch/vault-sync.PKGBUILD").read_text())
 
     def test_build_arch_uses_local_verified_template(self):
         def package(command, cwd, **kwargs):
@@ -447,7 +447,7 @@ class CliAndPackagingTests(unittest.TestCase):
 
     def test_all_local_arch_templates_are_valid_bash(self):
         for name in tools.PACKAGES:
-            template = ROOT / "linux/arch/templates" / (name + ".PKGBUILD")
+            template = ROOT / "templates/arch" / (name + ".PKGBUILD")
             text = tools.string.Template(template.read_text()).substitute(
                 VERSION="1.2.3", ARCH="x86_64", BINARY_SHA256="a" * 64)
             result = subprocess.run(["bash", "-n"], input=text, text=True, capture_output=True)
@@ -455,52 +455,36 @@ class CliAndPackagingTests(unittest.TestCase):
             self.assertIn(f'"$pkgdir/usr/bin/{name}"', text)
             self.assertNotIn("SKIP", text)
 
-    def test_docker_bind_mount_layout_can_find_shared_helper_and_manifest(self):
+    def test_read_only_checkout_layout_finds_helper_manifest_and_templates(self):
+        # Docker mounts the checkout read-only at /opt/release-repo with build/ writable.
         shared = self.path / "opt/release-repo"
         (shared / "scripts").mkdir(parents=True)
         tools.shutil.copyfile(ROOT / "scripts/package-tools.py", shared / "scripts/package-tools.py")
+        tools.shutil.copyfile(ROOT / "Makefile", shared / "Makefile")
         tools.shutil.copyfile(self.manifest, shared / "releases.json")
-        env = dict(os.environ, PACKAGE_TOOLS=str(shared / "scripts/package-tools.py"),
-                   RELEASE_MANIFEST=str(shared / "releases.json"), PYTHONDONTWRITEBYTECODE="1")
+        tools.shutil.copytree(ROOT / "templates", shared / "templates")
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        env.pop("RELEASE_MANIFEST", None)
         for distro in ("debian", "ubuntu", "arch"):
-            mount = self.path / distro / "home/build/repo"
-            (mount / "scripts").mkdir(parents=True)
-            source = ROOT / "linux" / distro / "scripts"
-            script = "build.sh" if distro == "arch" else "vmn.build.sh"
-            tools.shutil.copyfile(source / script, mount / "scripts" / script)
-            if distro == "arch":
-                env["PACKAGES"] = "vmn"
-            result = subprocess.run(["bash", str(mount / "scripts" / script), "--arch", "amd64"],
-                                    cwd=mount, env=env, text=True, capture_output=True)
+            result = subprocess.run(["make", "--no-print-directory", "-C", str(shared), f"packages-{distro}", "PACKAGES=vmn",
+                                     "PACKAGE_ARGS=--arch amd64"], env=env, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             plan = json.loads(result.stdout)
             self.assertEqual(plan["mode"], "dry-run")
-            self.assertTrue(plan["output"].startswith(str(mount)))
-            self.assertFalse((mount / "build").exists())
-            self.assertFalse((mount / "packages").exists())
+            self.assertTrue(plan["output"].startswith(str(shared / "build" / distro / "packages")))
+        self.assertFalse((shared / "build").exists())
 
-    def test_all_wrappers_and_make_defaults_are_offline_dry_runs(self):
+    def test_make_package_targets_default_to_offline_dry_runs(self):
         entries = [manifest(name=name)["packages"][0] for name in tools.PACKAGES]
         self.manifest.write_text(json.dumps({"schemaVersion": 1, "packages": entries}))
-        env = dict(os.environ, RELEASE_MANIFEST=str(self.manifest),
-                   PACKAGE_TOOLS=str(ROOT / "scripts/package-tools.py"), PYTHONDONTWRITEBYTECODE="1")
-        for distro in ("debian", "ubuntu"):
-            for name in tools.PACKAGES:
-                result = subprocess.run(["bash", str(ROOT / "linux" / distro / "scripts" / (name + ".build.sh")),
-                                         "--arch", "amd64", "--output", str(self.path / "output")],
-                                        cwd=self.path, env=env, capture_output=True, text=True)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(json.loads(result.stdout)["mode"], "dry-run")
-            result = subprocess.run(["make", "-C", str(ROOT / "linux" / distro), "generate",
-                                     "PACKAGE_ARGS=--arch amd64"], env=env, capture_output=True, text=True)
+        env = dict(os.environ, RELEASE_MANIFEST=str(self.manifest), PYTHONDONTWRITEBYTECODE="1")
+        for distro in ("debian", "ubuntu", "arch"):
+            result = subprocess.run(["make", "-C", str(ROOT), f"packages-{distro}",
+                                     f"PACKAGE_ARGS=--arch amd64 --output {self.path / 'output'}"],
+                                    env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.count('"mode": "dry-run"'), len(tools.PACKAGES))
-        result = subprocess.run(["make", "-C", str(ROOT / "linux/arch"), "build",
-                                 "PACKAGE_ARGS=--arch amd64"], env=env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.count('"mode": "dry-run"'), len(tools.PACKAGES))
         self.assertFalse((self.path / "output").exists())
-
 
 if __name__ == "__main__":
     unittest.main()

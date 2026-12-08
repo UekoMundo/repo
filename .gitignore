@@ -3,3 +3,5 @@ gpg-private-key.asc
 .env
 __pycache__/
 *.py[cod]
+# staged packages and third-party build trees
+/build/

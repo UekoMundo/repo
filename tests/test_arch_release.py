@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / 'linux/arch/scripts/release.sh'
+SCRIPT = ROOT / 'scripts/arch/release.sh'
 
 
 class ArchReleaseTests(unittest.TestCase):

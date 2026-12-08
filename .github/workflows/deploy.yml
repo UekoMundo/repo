@@ -24,6 +24,8 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python3 -m unittest discover -s tests -v
+      - name: Check index pages match their template
+        run: python3 scripts/render-pages.py --check
       - name: Validate committed public-site payload (no credentials or writes)
         run: python3 scripts/stage-site.py
 

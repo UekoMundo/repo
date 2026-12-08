@@ -23,7 +23,7 @@ class AptReleaseTests(unittest.TestCase):
                     indexes[name] = path.read_bytes()
                 for name in ('Release', 'Release.gpg', 'InRelease'):
                     (stable / name).write_bytes(b'old metadata must not be hashed')
-                script = ROOT / f'linux/{distro}/scripts/generate.release.sh'
+                script = ROOT / 'scripts/apt/release.sh'
                 output = subprocess.check_output(['bash', str(script)], cwd=root, text=True)
                 self.assertIn('Architectures: amd64 arm64\n', output)
                 section = None
@@ -57,7 +57,7 @@ class AptReleaseTests(unittest.TestCase):
                     subprocess.run(['dpkg-deb', '--build', '--root-owner-group', str(tree),
                                     str(pool / f'example_{version}_{arch}.deb')],
                                    check=True, capture_output=True)
-                script = ROOT / f'linux/{distro}/scripts/generate.scan.sh'
+                script = ROOT / 'scripts/apt/scan.sh'
                 subprocess.run(['bash', str(script)], cwd=root, check=True, capture_output=True)
                 for arch in ('amd64', 'arm64'):
                     index = root / f'dists/stable/main/binary-{arch}/Packages'

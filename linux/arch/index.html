@@ -1,30 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Repo for Arch Linux</title>
-    </head>
-
-    <body>
-        <p>
-            Add the following to <code>/etc/pacman.conf</code>:
-        </p>
-        <pre><code>
-            [vineelsai-arch-repo]
-            Server = https://repo.vineelsai.com/linux/arch/$arch
-        </code></pre>
-
-        <p>
-            Then run:
-        </p>
-        <pre><code>
-            curl -fsSL https://repo.vineelsai.com/linux/debian/gpg | sudo pacman-key --add -
-            sudo pacman-key --lsign-key 9C3B5573B872CBDECE21747B4431E64723B4ADDE
-            sudo pacman -Syu vmn vmp checkout rce relay vault-sync
-        </code></pre>
-    </body>
-
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repo for Arch Linux</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{background:#f4f4f4;padding:.75rem;overflow-x:auto}</style>
+</head>
+<body>
+<h1>Repo for Arch Linux</h1>
+<p>Add the following to <code>/etc/pacman.conf</code>:</p>
+<pre><code>[vineelsai-arch-repo]
+Server = https://repo.vineelsai.com/linux/arch/$arch</code></pre>
+<p>Trust the signing key and install:</p>
+<pre><code>curl -fsSL https://repo.vineelsai.com/linux/arch/gpg | sudo pacman-key --add -
+sudo pacman-key --lsign-key 9C3B5573B872CBDECE21747B4431E64723B4ADDE
+sudo pacman -Syu vmn vmp checkout rce relay vault-sync</code></pre>
+<p>Packages and databases are signed with key <code>9C3B 5573 B872 CBDE CE21  747B 4431 E647 23B4 ADDE</code>.</p>
+<p>Generated from templates/ in <a href="https://github.com/UekoMundo/repo">UekoMundo/repo</a>.</p>
+</body>
 </html>

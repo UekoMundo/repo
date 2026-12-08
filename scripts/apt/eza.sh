@@ -1,13 +1,19 @@
 #!/bin/bash
-set -e
-
+# Build eza from its latest upstream release as a .deb.
+#   scripts/apt/eza.sh <linux/debian|linux/ubuntu> <work dir>
+# A real upstream download and build (not covered by releases.json); copies the
+# .deb into the repository's pool/main. Rescan and re-sign the repository after.
+set -euo pipefail
+REPO=$(cd "${1:?usage: eza.sh <repository dir> <work dir>}" && pwd)
+WORK=${2:?usage: eza.sh <repository dir> <work dir>}
+mkdir -p "$WORK"
+cd "$WORK"
 REPO_URL="https://github.com/eza-community/eza"
 NAME="eza"
 DESTDIR=usr/bin
 DOCDIR=usr/share/man
 CPU_ARCH=$(dpkg --print-architecture)
 
-cd build
 if [ -d "eza" ]; then
     cd eza
     git pull
@@ -80,4 +86,4 @@ chmod 644 "${DEB_PACKAGE_DIR}/DEBIAN/control"
 
 echo " -> build ${CPU_ARCH} package"
 dpkg-deb --build --root-owner-group "${DEB_PACKAGE_DIR}"
-cp "${DEB_PACKAGE_DIR}.deb" ../../pool/main
+cp "${DEB_PACKAGE_DIR}.deb" "$REPO/pool/main/"

@@ -43,7 +43,7 @@ class StageSiteTests(unittest.TestCase):
             "linux/debian/dists/stable/main/binary-amd64/Packages.gz",
             "linux/ubuntu/pool/main/vmn_1.0.0_amd64.deb",
             "linux/arch/x86_64/vmn-1.0.0-1-x86_64.pkg.tar.zst.sig",
-            "linux/arch/index.html", "linux/ubuntu/gpg",
+            "linux/arch/index.html", "linux/arch/gpg", "linux/ubuntu/gpg",
         ]
         for name in allowed:
             self.file(name)
@@ -65,7 +65,7 @@ class StageSiteTests(unittest.TestCase):
         # the RPMs and repodata are synced from distro-build, never staged from Git;
         # the publish script and anything else under linux/ciel stay private
         for name in ["linux/ciel/x86_64/bash-5.3-1.ciel1.x86_64.rpm", "linux/ciel/x86_64/repodata/repomd.xml",
-                     "linux/ciel/x86_64/repodata/repomd.xml.asc", "linux/ciel/scripts/publish.py",
+                     "linux/ciel/x86_64/repodata/repomd.xml.asc", "scripts/ciel/publish.py",
                      "linux/ciel/RPM-GPG-KEY-ciel.private", "linux/ciel/ciel.repo.bak"]:
             self.file(name, b"excluded fixture")
         self.commit()
@@ -147,7 +147,7 @@ class StageSiteTests(unittest.TestCase):
     def test_path_allowlist_rejects_traversal_hidden_and_control_files(self):
         for name in ["/releases.json", "../releases.json", "linux/debian/pool/../pool/main/a.deb",
                      "linux//debian/pool/main/a.deb", "linux/debian/dists/.env/Release", "linux/arch/x86_64/.key.db",
-                     "linux/debian/pool/main/private.key", "linux/arch/x86_64/index.py", "linux/arch/templates/vmn.PKGBUILD"]:
+                     "linux/debian/pool/main/private.key", "linux/arch/x86_64/index.py", "linux/arch/templates/vmn.PKGBUILD", "templates/arch/vmn.PKGBUILD", "templates/page.html"]:
             with self.subTest(name=name):
                 self.assertFalse(SITE.public_path(name))
 

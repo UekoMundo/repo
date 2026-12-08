@@ -1,4 +1,6 @@
 #!/bin/bash
+# Add every package in <arch>/ to the signed Arch database; run in linux/arch
+# (make release-arch). Previews unless --write; signs with SIGNING_KEY (fingerprint).
 set -euo pipefail
 
 mode=${1:---dry-run}

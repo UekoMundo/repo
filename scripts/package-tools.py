@@ -322,7 +322,7 @@ def file_sha256(path):
 
 
 def build_arch(selection, arch, binary, work, result):
-    template = ROOT / "linux/arch/templates" / (selection.name + ".PKGBUILD")
+    template = ROOT / "templates/arch" / (selection.name + ".PKGBUILD")
     content = string.Template(template.read_text(encoding="utf-8")).substitute(
         VERSION=package_version(selection, "arch"), ARCH=arch,
         BINARY_SHA256=file_sha256(binary))
