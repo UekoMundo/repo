@@ -8,18 +8,13 @@ import subprocess
 
 
 ROOT_FILES = frozenset({
-    "releases.json", "fdroid/index.html", "fdroid/index.png", "fdroid/logo.png",
-    "linux/debian/index.html", "linux/debian/gpg", "linux/ubuntu/index.html",
+    "releases.json", "linux/debian/index.html", "linux/debian/gpg", "linux/ubuntu/index.html",
     "linux/ubuntu/gpg", "linux/arch/index.html",
 })
 COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+~:-]*\Z")
 APT_INDEX = re.compile(r"(?:InRelease|Release(?:\.gpg)?|Packages|Sources|Contents-[A-Za-z0-9_-]+)(?:\.(?:gz|xz|bz2))?\Z")
 ARCH_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+~:-]*(?:\.pkg\.tar\.(?:zst|xz|gz)|\.(?:db|files)(?:\.tar\.(?:gz|xz|zst))?)(?:\.sig)?\Z")
 ARCH_ALIAS = re.compile(r"([A-Za-z0-9][A-Za-z0-9._+~-]*\.(?:db|files))(\.sig)?\Z")
-FDROID_FILES = frozenset({
-    "categories.txt", "entry.json", "entry.jar", "index.jar", "index-v1.json",
-    "index-v1.jar", "index-v2.json", "index.xml", "index.html", "index.css", "index.png",
-})
 
 
 def public_path(name):
@@ -36,11 +31,6 @@ def public_path(name):
             return parts[-1].endswith(".deb")
     if len(parts) == 4 and parts[:2] == ("linux", "arch") and parts[2] in ("x86_64", "aarch64"):
         return bool(ARCH_FILE.fullmatch(parts[3]))
-    if parts[:2] == ("fdroid", "repo"):
-        if len(parts) == 3:
-            return parts[2] in FDROID_FILES or parts[2].endswith(".apk")
-        if len(parts) == 4 and parts[2] == "icons":
-            return parts[3].endswith(".png")
     return False
 
 
