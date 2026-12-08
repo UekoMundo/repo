@@ -282,7 +282,8 @@ def validate_output(output, filename):
     # Builds are staging operations, never unsigned publication into tracked pools/indexes.
     output = output.resolve()
     bases = [ROOT / "linux" / distro for distro in ("debian", "ubuntu", "arch")]
-    # Also protect the distro bind mount used by Docker entrypoints.
+    # Also protect pool/, dists/, x86_64/ and aarch64/ under the current directory
+    # (for example when run from inside linux/<distro>).
     bases.append(Path.cwd())
     for base in bases:
         for directory in ("pool", "dists", "x86_64", "aarch64"):
