@@ -1,4 +1,6 @@
 #!/bin/bash
+# Print dists/stable/Release for the repository in the current directory
+# (linux/debian or linux/ubuntu); make release-<distro> writes and signs it.
 set -euo pipefail
 
 # Hash index files relative to the Release directory, never the Release or its

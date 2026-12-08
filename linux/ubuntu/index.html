@@ -1,29 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Repo for Ubuntu</title>
-    </head>
-
-    <body>
-        <p>
-            Run the following commands:
-        </p>
-        <pre><code>
-            sudo install -d -m 0755 /etc/apt/keyrings
-            curl -fsSL https://repo.vineelsai.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/vineelsai.gpg
-        </code></pre>
-
-        <br><br>
-
-        <pre><code>
-            echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/vineelsai.gpg] https://repo.vineelsai.com/linux/ubuntu stable main" | sudo tee /etc/apt/sources.list.d/vineelsai.list > /dev/null
-        </code></pre>
-        <pre><code>sudo apt update
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repo for Ubuntu</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{background:#f4f4f4;padding:.75rem;overflow-x:auto}</style>
+</head>
+<body>
+<h1>Repo for Ubuntu</h1>
+<p>Add the repository's signing key:</p>
+<pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://repo.vineelsai.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/vineelsai.gpg</code></pre>
+<p>Add the repository:</p>
+<pre><code>echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/vineelsai.gpg] https://repo.vineelsai.com/linux/ubuntu stable main" | sudo tee /etc/apt/sources.list.d/vineelsai.list &gt; /dev/null</code></pre>
+<p>Install:</p>
+<pre><code>sudo apt update
 sudo apt install vmn vmp checkout rce relay vault-sync</code></pre>
-    </body>
-
+<p><code>Release</code> and <code>InRelease</code> are signed with key <code>9C3B 5573 B872 CBDE CE21  747B 4431 E647 23B4 ADDE</code>.</p>
+<p>Generated from templates/ in <a href="https://github.com/UekoMundo/repo">UekoMundo/repo</a>.</p>
+</body>
 </html>

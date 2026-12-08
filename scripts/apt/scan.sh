@@ -1,4 +1,6 @@
 #!/bin/bash
+# Regenerate dists/stable/main/binary-{amd64,arm64}/Packages(.gz) from pool/.
+# Run in linux/debian or linux/ubuntu (make scan-<distro>).
 set -euo pipefail
 
 # Retain every historical package version and index both published architectures.

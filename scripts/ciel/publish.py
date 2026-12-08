@@ -6,8 +6,8 @@ the deb/Arch pools they are not committed: an operator copies the repository tha
 distro-build signed (RPMs and repodata, repomd.xml.asc made with the Ciel key, which never
 leaves distro-build) and syncs it to s3://repo.vineelsai.com/linux/ciel/<arch>/.
 
-    linux/ciel/scripts/publish.py <dir on distro-build>       fetch and verify, print the plan
-    linux/ciel/scripts/publish.py <dir> --write               ... then upload and verify live
+    scripts/ciel/publish.py <dir on distro-build>       fetch and verify, print the plan
+    scripts/ciel/publish.py <dir> --write               ... then upload and verify live
 
 Before anything is uploaded the copy is verified the way dnf5 does it: repomd.xml must carry
 a good signature from the committed public key (exact fingerprint), every metadata file must
@@ -30,7 +30,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 FINGERPRINT = "16F5EE596CDF4524AB4C29B62F83E8AC85054F93"
-KEY = Path(__file__).resolve().parents[1] / "RPM-GPG-KEY-ciel"
+KEY = Path(__file__).resolve().parents[2] / "linux/ciel/RPM-GPG-KEY-ciel"
 BUCKET = "s3://repo.vineelsai.com"
 SITE = "https://repo.vineelsai.dev"
 HOST = "vineel@distro-build.tail051bd.ts.net"

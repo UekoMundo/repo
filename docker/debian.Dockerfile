@@ -15,5 +15,3 @@ RUN useradd -ms /bin/bash build
 RUN mkdir -p /home/build
 USER build
 WORKDIR /home/build
-
-COPY scripts/entrypoint.debian.sh entrypoint.sh

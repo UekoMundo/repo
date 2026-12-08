@@ -1,55 +1,34 @@
+# Packaging containers: the checkout is read-only, only build/ is writable.
+# They stage unsigned packages (a dry run unless PACKAGE_ARGS has --build) and
+# never import keys, sign, scan indexes or deploy.
+x-packaging: &packaging
+  platform: linux/amd64
+  environment:
+    PACKAGE_ARGS: ${PACKAGE_ARGS:-}
+  working_dir: /opt/release-repo
+  volumes:
+    - type: bind
+      source: .
+      target: /opt/release-repo
+      read_only: true
+    - type: bind
+      source: ./build
+      target: /opt/release-repo/build
+      bind:
+        create_host_path: false
+
 services:
   debian:
-    build:
-      dockerfile: Dockerfile.debian
-    platform: linux/amd64
-    volumes:
-      - ./linux/debian:/home/build/repo
-      - ./scripts:/opt/release-repo/scripts:ro
-      - type: bind
-        source: ./releases.json
-        target: /opt/release-repo/releases.json
-        read_only: true
-        bind:
-          create_host_path: false
-    environment:
-      PACKAGE_TOOLS: /opt/release-repo/scripts/package-tools.py
-      RELEASE_MANIFEST: /opt/release-repo/releases.json
-    command: bash entrypoint.sh
+    <<: *packaging
+    build: { context: docker, dockerfile: debian.Dockerfile }
+    command: [make, packages-debian]
 
   ubuntu:
-    build:
-      dockerfile: Dockerfile.ubuntu
-    platform: linux/amd64
-    volumes:
-      - ./linux/ubuntu:/home/build/repo
-      - ./scripts:/opt/release-repo/scripts:ro
-      - type: bind
-        source: ./releases.json
-        target: /opt/release-repo/releases.json
-        read_only: true
-        bind:
-          create_host_path: false
-    environment:
-      PACKAGE_TOOLS: /opt/release-repo/scripts/package-tools.py
-      RELEASE_MANIFEST: /opt/release-repo/releases.json
-    command: bash entrypoint.sh
+    <<: *packaging
+    build: { context: docker, dockerfile: ubuntu.Dockerfile }
+    command: [make, packages-ubuntu]
 
   arch:
-    build:
-      dockerfile: Dockerfile.arch
-    platform: linux/amd64
-    volumes:
-      - ./linux/arch:/home/build/repo
-      - ./scripts:/opt/release-repo/scripts:ro
-      - type: bind
-        source: ./releases.json
-        target: /opt/release-repo/releases.json
-        read_only: true
-        bind:
-          create_host_path: false
-      - ./linux/arch/templates:/opt/release-repo/linux/arch/templates:ro
-    environment:
-      PACKAGE_TOOLS: /opt/release-repo/scripts/package-tools.py
-      RELEASE_MANIFEST: /opt/release-repo/releases.json
-    command: bash entrypoint.sh
+    <<: *packaging
+    build: { context: docker, dockerfile: arch.Dockerfile }
+    command: [make, packages-arch]

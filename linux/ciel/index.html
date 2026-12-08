@@ -1,27 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Repo for Ciel OS</title>
-    </head>
-
-    <body>
-        <p>
-            On Ciel OS, add the repository and its signing key:
-        </p>
-        <pre><code>
-            sudo curl -fsSL -o /etc/yum.repos.d/ciel.repo https://repo.vineelsai.com/linux/ciel/ciel.repo
-            sudo rpm --import https://repo.vineelsai.com/linux/ciel/RPM-GPG-KEY-ciel
-            sudo dnf5 makecache
-        </code></pre>
-
-        <p>
-            Packages and <code>repomd.xml</code> are signed with the Ciel OS packages key,
-            fingerprint <code>16F5 EE59 6CDF 4524 AB4C  29B6 2F83 E8AC 8505 4F93</code>.
-        </p>
-    </body>
-
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repo for Ciel OS</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{background:#f4f4f4;padding:.75rem;overflow-x:auto}</style>
+</head>
+<body>
+<h1>Repo for Ciel OS</h1>
+<p>On Ciel OS, add the repository and its signing key:</p>
+<pre><code>sudo curl -fsSL -o /etc/yum.repos.d/ciel.repo https://repo.vineelsai.com/linux/ciel/ciel.repo
+sudo rpm --import https://repo.vineelsai.com/linux/ciel/RPM-GPG-KEY-ciel
+sudo dnf5 makecache</code></pre>
+<p>Packages and <code>repomd.xml</code> are signed with the Ciel OS packages key, fingerprint <code>16F5 EE59 6CDF 4524 AB4C  29B6 2F83 E8AC 8505 4F93</code>.</p>
+<p>Generated from templates/ in <a href="https://github.com/UekoMundo/repo">UekoMundo/repo</a>.</p>
+</body>
 </html>
