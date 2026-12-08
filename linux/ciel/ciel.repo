@@ -1,0 +1,12 @@
+# Ciel OS packages. Install as /etc/yum.repos.d/ciel.repo on a Ciel system:
+#   curl -fsSL -o /etc/yum.repos.d/ciel.repo https://repo.vineelsai.com/linux/ciel/ciel.repo
+# Packages and the repository metadata (repomd.xml) are signed with the key below,
+# fingerprint 16F5 EE59 6CDF 4524 AB4C  29B6 2F83 E8AC 8505 4F93.
+[ciel]
+name=Ciel OS ($basearch)
+baseurl=https://repo.vineelsai.com/linux/ciel/$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://repo.vineelsai.com/linux/ciel/RPM-GPG-KEY-ciel
+metadata_expire=6h

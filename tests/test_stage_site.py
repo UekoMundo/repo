@@ -57,6 +57,19 @@ class StageSiteTests(unittest.TestCase):
         self.assertEqual(sorted(allowed), [f["path"] for f in plan["files"]])
         self.assertFalse(self.output.exists())
 
+    def test_ciel_publishes_only_client_config_and_public_key(self):
+        allowed = ["linux/ciel/index.html", "linux/ciel/ciel.repo", "linux/ciel/RPM-GPG-KEY-ciel"]
+        for name in allowed:
+            self.file(name)
+        # the RPMs and repodata are synced from distro-build, never staged from Git;
+        # the publish script and anything else under linux/ciel stay private
+        for name in ["linux/ciel/x86_64/bash-5.3-1.ciel1.x86_64.rpm", "linux/ciel/x86_64/repodata/repomd.xml",
+                     "linux/ciel/x86_64/repodata/repomd.xml.asc", "linux/ciel/scripts/publish.py",
+                     "linux/ciel/RPM-GPG-KEY-ciel.private", "linux/ciel/ciel.repo.bak"]:
+            self.file(name, b"excluded fixture")
+        self.commit()
+        self.assertEqual(sorted(allowed), [f["path"] for f in SITE.plan(self.root)["files"]])
+
     def test_committed_bytes_not_modified_or_untracked_worktree(self):
         artifact = self.file("fdroid/repo/App.apk", b"original signed bytes")
         self.commit()
