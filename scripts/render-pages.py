@@ -41,7 +41,7 @@ PAGES = {
         ("Add the following to <code>/etc/pacman.conf</code>:",
          f"[vineelsai-arch-repo]\nServer = {SITE}/linux/arch/$arch"),
         ("Trust the signing key and install:",
-         f"curl -fsSL {SITE}/linux/arch/gpg | sudo pacman-key --add -\n"
+         f"curl -fsSL {SITE}/linux/debian/gpg | sudo pacman-key --add -\n"
          f"sudo pacman-key --lsign-key {REPO_KEY.replace(' ', '')}\n"
          f"sudo pacman -Syu {TOOLS}"),
         (f"Packages and databases are signed with key <code>{REPO_KEY}</code>.", None),

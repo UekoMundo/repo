@@ -12,7 +12,7 @@
 <pre><code>[vineelsai-arch-repo]
 Server = https://repo.vineelsai.com/linux/arch/$arch</code></pre>
 <p>Trust the signing key and install:</p>
-<pre><code>curl -fsSL https://repo.vineelsai.com/linux/arch/gpg | sudo pacman-key --add -
+<pre><code>curl -fsSL https://repo.vineelsai.com/linux/debian/gpg | sudo pacman-key --add -
 sudo pacman-key --lsign-key 9C3B5573B872CBDECE21747B4431E64723B4ADDE
 sudo pacman -Syu vmn vmp checkout rce relay vault-sync</code></pre>
 <p>Packages and databases are signed with key <code>9C3B 5573 B872 CBDE CE21  747B 4431 E647 23B4 ADDE</code>.</p>

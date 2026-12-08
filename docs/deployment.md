@@ -37,7 +37,8 @@ follow-up workflow runs PR code.
 `scripts/stage-site.py` is an allowlist, not a denylist:
 
 - `releases.json`
-- `linux/{debian,ubuntu,arch}/index.html` and their public keys `gpg`
+- `linux/{debian,ubuntu,arch}/index.html` and the public keys `linux/debian/gpg`,
+  `linux/ubuntu/gpg` (the Arch page imports the same key from `linux/debian/gpg`)
 - `linux/ciel/index.html`, `ciel.repo`, `RPM-GPG-KEY-ciel`
 - APT `dists/**` index files (`Release`, `InRelease`, `Release.gpg`, `Packages`,
   `Sources`, `Contents-*`, compressed) and `pool/**.deb`

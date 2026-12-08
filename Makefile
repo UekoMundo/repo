@@ -8,7 +8,7 @@ APT_DISTROS := debian ubuntu
 PACKAGES ?= checkout rce vmn vmp relay vault-sync
 PACKAGE_ARGS ?=
 RELEASE_ARGS ?=
-# The repository signing key, by fingerprint (public half: linux/{debian,ubuntu,arch}/gpg).
+# The repository signing key, by fingerprint (public half: linux/debian/gpg, linux/ubuntu/gpg).
 SIGNING_KEY ?= 9C3B5573B872CBDECE21747B4431E64723B4ADDE
 
 .PHONY: help build debian_amd64 ubuntu_amd64 arch_amd64 \
